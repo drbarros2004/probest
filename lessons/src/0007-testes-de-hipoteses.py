@@ -139,7 +139,7 @@ likelihood has meaning. The prior and posterior do not.</p>""", src("<i>The Freq
 <p>Sem posterior, as conclusões do frequentista saem de números calculados a partir dos dados:</p>
 """ + quote(r"""<p>Statistic. A statistic is anything that can be computed from data and known values. […] But it does not include anything that requires
 we know the true value of a model parameter with unknown value.</p>""", src("<i>The Frequentist School of Statistics</i>, §3")) + r"""
-<p>Uma <b>estatística</b> é uma conta feita só com os dados e com valores conhecidos. A média \(\bar x = \frac{x_1 + \cdots + x_n}{n}\) dos
+<p>Uma <b>estatística</b> é uma conta feita só com os dados e com valores conhecidos. A <b>média amostral</b> \(\bar x = \frac{x_1 + \cdots + x_n}{n}\) dos
 dados \(x_1, \dots, x_n\) é uma estatística. A distância \(\bar x - \mu\) até a média verdadeira \(\mu\), desconhecida, não é. Como os dados são
 aleatórios, uma estatística também é uma variável aleatória, com distribuição própria:</p>
 """ + quote(r"""<p>It’s important to remember that a statistic is itself a random variable since it is computed from random data. For example, if data is
@@ -292,115 +292,83 @@ P(X > 130) &= 1 - \Phi(2) = 1 - 0.9772 = 0.0228
     "Isso. (115 − 100)/15 = 1, e Φ(1) = 0.8413. Para área 0.1 à direita, Φ(z) = 0.9: entre Φ(1.28) = 0.8997 e Φ(1.29) = 0.9015, "
     "mais perto de 1.28; interpolando, z ≈ 1.2816.")
 
-# ---------------------------------------------------------------- valor crítico e potência
+# ---------------------------------------------------------------- valor crítico
 lo9, hi9 = 75, 135
 n0, nA = normal(100, 5, lo9, hi9), normal(110, 5, lo9, hi9)
 critico = r"""
 <p>Com dados contínuos, a região de rejeição é uma ponta da distribuição nula, e o ponto onde ela começa tem nome:</p>
 """ + quote(r"""<p>Critical values are like quantiles except they refer to the probability to the right of the value instead of the left.</p>""",
             src("<i>Null Hypothesis Significance Testing I</i>, §6")) + r"""
-<p>O <b>valor crítico</b> \(x_\alpha\) deixa a probabilidade \(\alpha\) à direita. Ele é o quantil \(q_{1-\alpha}\): na Normal padrão,
-\(z_{0.05} = q_{0.95} = 1.645\). O exemplo do MIT17:</p>
+<p>O <b>valor crítico</b> \(c\) deixa a probabilidade \(\alpha\) à direita. Ele é o quantil \(q_{1-\alpha}\): na Normal padrão,
+\(z_{0.05} = q_{0.95} = 1.645\). O exemplo do MIT17 (que escreve \(x_\alpha\) para o valor crítico):</p>
 """ + quote(r"""<p>Example 10. Critical values and rejection regions. Suppose our test statistic \(x\) has null distribution \(N(100, 15^2)\), i.e.
 \(\phi(x \mid H_0) \sim N(100, 15^2)\). Suppose also that our rejection region is right-sided and we have a significance level of 0.05. Find the
 critical value and sketch the null distribution and rejection region.</p>""", src("<i>Null Hypothesis Significance Testing I</i>, §6")) + rf"""
 <p>A região de rejeição é a ponta direita com área 0.05. O ponto onde ela começa está 1.645 desvios padrão acima da média (o \(z\) com
 área 0.05 à direita, da revisão). Desfazendo a padronização:</p>
-$$x_{{0.05}} = \mu + z_{{0.05}}\,\sigma = 100 + 1.645 \cdot 15 = {C10:.1f}$$
+$$c = \mu + z_{{0.05}}\,\sigma = 100 + 1.645 \cdot 15 = {C10:.1f}$$
 <p>\(\mu = 100\) e \(\sigma = 15\) são a média e o desvio padrão da distribuição nula. Rejeita-se \(H_0\) se \(x \ge {C10:.1f}\).</p>
 """ + pdf_plot(
     [("N(100, 15²)", nq, ACC, False, .62)],
     "Distribuição nula N(100, 15²). A área pintada, à direita de 124.7, é α = 0.05: a região de rejeição.",
     xlabel="x", xlo=lo_q, xscale=hi_q - lo_q,
     fills=[(right_of(nq, U(C10, lo_q, hi_q)), ACC, "α = 0.05", U(148, lo_q, hi_q), .0025)],
-    marks=[(U(C10, lo_q, hi_q), nq, f"x₀.₀₅ = {C10:.1f}", ACC, "ur")]) + check(
+    marks=[(U(C10, lo_q, hi_q), nq, f"c = {C10:.1f}", ACC, "ur")]) + check(
     r"""<p>Mesma distribuição nula, agora com a região de rejeição à esquerda e \(\alpha = 0.05\). Rejeita-se \(H_0\) se \(x \le\) """
     + num(f"{200 - C10:.2f}", "0.1", "4rem") + "</p>",
-    f"Isso: a ponta esquerda com área 0.05 começa 1.645 desvios abaixo da média, 100 − 1.645 · 15 = {200 - C10:.1f} (MIT17, Example 11).") + rf"""
-<h3>Potência de um teste com a Normal</h3>
-<p>O QI da população segue \(N(100, 15^2)\). A suspeita é que os alunos de uma universidade têm QI acima da média.</p>
+    f"Isso: a ponta esquerda com área 0.05 começa 1.645 desvios abaixo da média, 100 − 1.645 · 15 = {200 - C10:.1f} (MIT17, Example 11).")
+
+# ---------------------------------------------------------------- teste z
+testez = rf"""
+<p>No Example 10, a estatística era uma medição só. Quase sempre há \(n\) medições, e a estatística é a média delas. Para não refazer a
+padronização a cada problema, os testes com a Normal seguem sempre a mesma conta, o teste z:</p>
+""" + quote(r"""<p>When our test statistic is standard normal we will call it \(z\), and the corresponding test for significance will be called a
+\(z\)-test.</p>""", src("<i>Null Hypothesis Significance Testing I</i>, §7.1")) + rf"""
+<p>O exemplo do QI do MIT17 (§7.1, Example 13): o QI da população segue \(N(100, 15^2)\), e a suspeita é que os alunos de uma universidade têm
+QI acima da média.</p>
 <ul class="spaced">
 <li>\(H_0\): o QI dos alunos segue \(N(100, 15^2)\), como o da população.</li>
 <li>\(H_A\): a média do QI dos alunos é maior que 100. É um teste unilateral à direita.</li>
-<li>Estatística de teste: a média \(\bar x\) do QI de 9 alunos.</li>
+<li>Estatística de teste: a média amostral \(\bar x\) do QI de 9 alunos.</li>
 <li>Distribuição nula: com \(H_0\), \(\bar x \sim N(100, 15^2/9) = N(100, 5^2)\). A média de \(n\) dados tem desvio padrão
 \(\sigma/\sqrt{{n}} = 15/3 = 5\) (<a href="#frequentista">seção da estatística</a>).</li>
 </ul>
-<div class="callout"><p><b>Com o que padronizar.</b> Escreva a probabilidade com a barra e olhe o que vem depois do "\(\mid\)":
-padronize com a média e o desvio dessa hipótese.</p>
-<table style="width:auto">
-<tr><th>o que se quer</th><th>a probabilidade</th><th>padroniza com</th></tr>
-<tr><td>valor crítico, \(\alpha\), p-valor</td><td>\(P(\ldots \mid H_0)\)</td><td>\(H_0\)</td></tr>
-<tr><td>potência, \(\beta\)</td><td>\(P(\ldots \mid H_A)\)</td><td>\(H_A\)</td></tr>
-</table></div>
-<p>Qual é a potência do teste com \(\alpha = 0.05\) se a média verdadeira dos alunos for 110? São dois passos, cada um com a sua hipótese.</p>
-<p><b>Passo 1: a região, com \(H_0\).</b> O valor crítico deixa área 0.05 à direita supondo \(H_0\), então usa a média 100:</p>
-$$x_c = 100 + 1.645 \cdot 5 = {C9:.2f}$$
-<p>Rejeita-se \(H_0\) se \(\bar x \ge {C9:.2f}\). Essa linha não muda mais.</p>
-<p><b>Passo 2: a potência, com \(H_A\).</b> A potência é \(P(\bar x \ge {C9:.2f} \mid \mu = 110)\). A barra diz \(\mu = 110\), então
-\(\bar x \sim N(110, 5^2)\), e a padronização usa a média 110:</p>
-$$\begin{{aligned}}
-z &= \frac{{{C9:.2f} - 110}}{{5}} = {(C9 - 110) / 5:.3f} \\[6pt]
-\text{{potência}} &= P(Z \ge {(C9 - 110) / 5:.3f}) = 1 - \Phi({(C9 - 110) / 5:.3f}) = \Phi({(110 - C9) / 5:.3f}) \approx {POW110:.3f}
-\end{{aligned}}$$
-<p>(\(1 - \Phi(-a) = \Phi(a)\), porque a Normal padrão é simétrica em torno de 0.) O valor de \(\Phi(0.355)\) fica entre as linhas 0.35 e
-0.36 da tabela da revisão.</p>
-""" + pdf_plot(
-    [("H₀: N(100, 5²)", n0, ACC, False, .02, .075), ("H_A: N(110, 5²)", nA, MUT, True, .74, .075)],
-    f"A mesma região de rejeição, x̄ ≥ {C9:.1f}, lida nas duas curvas: a área pintada sob H₀ é α = 0.05; a área hachurada sob H_A é a potência, {POW110:.2f}.",
-    xlabel="x̄", xlo=lo9, xscale=hi9 - lo9, ymax=.095,
-    fills=[(right_of(n0, U(C9, lo9, hi9)), ACC, "α", U(112.5, lo9, hi9), .006),
-           (right_of(nA, U(C9, lo9, hi9)), MUT, f"potência {POW110:.2f}", U(123, lo9, hi9), .035, "hatch")],
-    marks=[(U(C9, lo9, hi9), lambda u: .088, f"{C9:.1f}", ACC)]) + rf"""
-<p>Quanto mais as duas curvas se sobrepõem, menor a potência, porque menos área de \(H_A\) fica na região de rejeição. Para separar as curvas sem mudar as médias, é preciso estreitá-las, e isso se faz com mais dados:</p>
-""" + quote(r"""<p>Typically we can increase the power of a test by increasing the amount of data and thereby decreasing the variance of the null and
-alternative distributions. In experimental design it is important to determine ahead of time the number of trials or subjects needed to achieve
-a desired power.</p>""", src("<i>Null Hypothesis Significance Testing I</i>, §4.4.2")) + rf"""
-<h3>Quantos dados para uma potência desejada?</h3>
-<p>Mesmo teste do QI, \(\alpha = 0.05\), mas agora com \(H_A\) em 105, mais perto de 100. Quantos alunos são precisos para a potência chegar a 0.9?</p>
-<p>Com \(n\) alunos, \(\bar x \sim N(\mu, 15^2/n)\): o desvio padrão é \(15/\sqrt{{n}}\). O valor crítico e a potência dependem de \(n\):</p>
-$$\begin{{aligned}}
-c_n &= 100 + 1.645 \cdot \frac{{15}}{{\sqrt{{n}}}} \\[6pt]
-\text{{potência}}(n) &= P(\bar x \ge c_n \mid \mu = 105) = 1 - \Phi\!\left(\frac{{c_n - 105}}{{15/\sqrt{{n}}}}\right)
-\end{{aligned}}$$
-<p>A primeira forma de achar \(n\) é tentar valores:</p>
-<table>
-<tr><th>\(n\)</th><th class="num">\(15/\sqrt{{n}}\)</th><th class="num">\(c_n\)</th><th class="num">\(\frac{{c_n - 105}}{{15/\sqrt{{n}}}}\)</th><th class="num">potência</th></tr>
-""" + "".join(
-    f'<tr><td class="num">{n}</td><td class="num">{15 / math.sqrt(n):.3f}</td><td class="num">{100 + Z05 * 15 / math.sqrt(n):.3f}</td>'
-    f'<td class="num">{(100 + Z05 * 15 / math.sqrt(n) - 105) / (15 / math.sqrt(n)):.3f}</td>'
-    f'<td class="num">{1 - Phi((100 + Z05 * 15 / math.sqrt(n) - 105) / (15 / math.sqrt(n))):.3f}</td></tr>'
-    for n in (9, 49, 77, 78)) + rf"""
-</table>
-<p>Com 77 alunos a potência fica um pouco abaixo de 0.9, e com 78 passa. A segunda forma é resolver a conta. A potência é 0.9 quando o
-\(z\) dentro do \(\Phi\) é o ponto com área 0.9 à direita, \(z_{{0.9}} = -1.2816\) (o simétrico do \(z_{{0.1}} = 1.2816\) da revisão):</p>
-$$\begin{{aligned}}
-\frac{{c_n - 105}}{{15/\sqrt{{n}}}} &= -1.2816 \\[6pt]
-\frac{{100 - 105}}{{15/\sqrt{{n}}}} + 1.645 &= -1.2816 &&\text{{substituindo }} c_n \\[6pt]
--\frac{{5\sqrt{{n}}}}{{15}} + 1.645 &= -1.2816 \\[6pt]
-\frac{{5\sqrt{{n}}}}{{15}} &= 1.645 + 1.2816 = 2.9266 \\[6pt]
-\sqrt{{n}} &= 8.780, \qquad n = 77.08
-\end{{aligned}}$$
-<p>Como \(n\) é inteiro e a potência tem que chegar a 0.9, arredonde para cima: \(n = 78\), como na tabela.</p>
-<div class="callout"><p><b>Atalho.</b> A conta acima, resolvida com letras uma vez só, vale para qualquer teste unilateral à direita com a
-Normal:</p>
-$$n = \left(\frac{{(z_\alpha + z_\beta)\,\sigma}}{{\mu_A - \mu_0}}\right)^2$$
-<ul>
-<li>\(z_\alpha\): o \(z\) com área \(\alpha\) à direita. Com \(\alpha = 0.05\), \(z_{{0.05}} = 1.645\).</li>
-<li>\(z_\beta\): o \(z\) com área \(\beta = 1 - \text{{potência}}\) à direita. Com potência 0.9, \(\beta = 0.1\) e \(z_{{0.1}} = 1.2816\).</li>
-<li>\(\sigma\): o desvio padrão de um dado, 15.</li>
-<li>\(\mu_A - \mu_0\): a distância entre as médias de \(H_A\) e \(H_0\), \(105 - 100 = 5\).</li>
+<p>Os 9 alunos tiveram média \(\bar x = 112\). Os nomes de cada número:</p>
+<ul class="spaced">
+<li>\(\mu_0 = 100\): a média com \(H_0\), o que se espera de \(\bar x\) se nada de especial acontece.</li>
+<li>\(\sigma = 15\): o desvio padrão de uma medição, o QI de um aluno.</li>
+<li>\(\sigma_{{\bar x}} = \sigma/\sqrt{{n}} = 15/\sqrt9 = 5\): o desvio padrão da média amostral. É menor que \(\sigma\), porque a média de
+9 alunos varia menos que o QI de um aluno.</li>
 </ul>
-<p>Com os números do QI:</p>
-$$n = \left(\frac{{(1.645 + 1.2816) \cdot 15}}{{5}}\right)^2 = 77.08$$
-<p>Se esquecer a fórmula na prova, refaça a conta passo a passo, como acima.</p></div>
-"""
+<p>A <b>estatística z</b> padroniza \(\bar x\) com \(H_0\):</p>
+$$z = \frac{{\bar x - \mu_0}}{{\sigma/\sqrt{{n}}}} = \frac{{112 - 100}}{{15/\sqrt9}} = \frac{{12}}{{5}} = 2.4$$
+<p>Lida em palavras, é a distância entre o observado e o esperado com \(H_0\), medida em desvios padrão da média amostral:</p>
+$$z = \frac{{\overbrace{{\bar x}}^{{\text{{observado}}}} - \overbrace{{\mu_0}}^{{\text{{esperado com }} H_0}}}}{{\underbrace{{\sigma/\sqrt{{n}}}}_{{\sigma_{{\bar x}}}}}}$$
+<p>O \(\bar x = 112\) ficou 2.4 desvios padrão acima do que \(H_0\) espera.</p>
+<p>Por que padronizar? Com \(H_0\), \(\bar x \sim N(\mu_0, \sigma_{{\bar x}}^2)\), e padronizar uma Normal dá a Normal padrão (revisão):
+\(z \sim N(0, 1)\), quaisquer que sejam \(\mu_0\), \(\sigma\) e \(n\). Por isso a região de rejeição em \(z\) sai sempre da mesma tabela:</p>
+<table style="width:auto">
+<tr><th>\(H_A\)</th><th>rejeita \(H_0\) se</th></tr>
+<tr><td>\(\mu > \mu_0\) (à direita)</td><td>\(z \ge z_\alpha\)</td></tr>
+<tr><td>\(\mu < \mu_0\) (à esquerda)</td><td>\(z \le -z_\alpha\)</td></tr>
+<tr><td>\(\mu \ne \mu_0\) (bilateral)</td><td>\(|z| \ge z_{{\alpha/2}}\)</td></tr>
+</table>
+<p>No QI, com \(\alpha = 0.05\): \(z = 2.4 \ge z_{{0.05}} = 1.645\), e rejeita-se \(H_0\).</p>
+<p>A mesma regra se escreve em unidades de \(\bar x\). Desfazendo a padronização de \(z \ge z_\alpha\), o valor crítico de \(\bar x\) é</p>
+$$c = \mu_0 + z_\alpha\,\sigma_{{\bar x}} = 100 + 1.645 \cdot 5 = {C9:.2f}$$
+<p>e \(z \ge 1.645\) é o mesmo que \(\bar x \ge {C9:.2f}\). As duas formas dão a mesma decisão: \(\bar x = 112 \ge {C9:.2f}\). A forma em
+\(z\) serve para decidir; a forma em \(\bar x\) serve para a potência, na seção depois do p-valor.</p>
+""" + check(
+    r"""<p>Mesmo teste, agora com 25 alunos e \(\bar x = 104\). \(\sigma_{\bar x}\) = """ + num("3", "0.005", "3rem")
+    + r""", \(z\) = """ + num("4/3", "0.005", "4rem") + r""" e o valor crítico \(c\) = """ + num(f"{100 + Z05 * 3:.3f}", "0.01", "4.5rem") + "</p>",
+    f"Isso: σ_x̄ = 15/√25 = 3; z = (104 − 100)/3 ≈ 1.333, abaixo de 1.645; c = 100 + 1.645 · 3 = {100 + Z05 * 3:.2f}, e 104 fica abaixo de c. "
+    "Pelas duas formas, os dados não sustentam rejeitar H₀.")
 
 # ---------------------------------------------------------------- p-valor
 lz, hz = -4, 4
 nz = normal(0, 1, lz, hz)
 pvalor = r"""
-<p>O valor crítico compara \(\bar x\) com uma fronteira. Outra forma de decidir, a mais usada na prática, mede quão extremo foi o dado:</p>
+<p>O teste z compara \(z\) com uma fronteira, \(z_\alpha\). Outra forma de decidir, a mais usada na prática, mede quão extremo foi o dado:</p>
 """ + quote(r"""<p>Definition. The \(p\)-value is the probability, assuming the null hypothesis, of seeing data at least as extreme as the experimental data.
 What ‘at least as extreme’ means depends on the experimental design.</p>
 <p>P-test. If the \(p\)-value is less than the significance level \(\alpha\) then we reject \(H_0\). Otherwise we do not reject \(H_0\).</p>""",
@@ -408,11 +376,9 @@ What ‘at least as extreme’ means depends on the experimental design.</p>
 <p>O <b>p-valor</b> é a probabilidade, supondo \(H_0\), de um dado pelo menos tão extremo quanto o observado. "Extremo" segue o lado do teste:
 num teste unilateral à direita, com estatística observada \(x\), o p-valor é \(P(X \ge x \mid H_0)\), a área à direita de \(x\) na
 distribuição nula.</p>
-<p>No teste do QI, os 9 alunos tiveram média \(\bar x = 112\). Padronizando com \(H_0\) (média 100, desvio padrão \(15/\sqrt9 = 5\)):</p>
-$$\begin{{aligned}}
-z &= \frac{{112 - 100}}{{15/\sqrt{{9}}}} = \frac{{12}}{{5}} = 2.4 \\[6pt]
-p &= P(Z \ge 2.4) = 1 - \Phi(2.4) = 1 - 0.9918 = 0.0082
-\end{{aligned}}$$
+<p>No teste do QI, \(z = 2.4\) (<a href="#testez">seção do teste z</a>). Com \(H_0\), \(z \sim N(0, 1)\), então o p-valor é a área à direita
+de 2.4 na Normal padrão:</p>
+$$p = P(Z \ge 2.4) = 1 - \Phi(2.4) = 1 - 0.9918 = 0.0082$$
 <p>Como \(p = 0.008 < \alpha = 0.05\), rejeita-se \(H_0\). O MIT17 escreve a conclusão assim:</p>
 """ + quote(r"""<p>We reject the null hypothesis in favor of the alternative hypothesis that MIT students have higher IQs on average. We have done this at
 significance level 0.05 with a \(p\)-value of 0.008.</p>""", src("<i>Null Hypothesis Significance Testing I</i>, §7.1")) + r"""
@@ -432,8 +398,78 @@ significance level 0.05 with a \(p\)-value of 0.008.</p>""", src("<i>Null Hypoth
 <p>p-valor, as duas pontas: \(P(|Z| \ge |z|)\) = """ + num(f"{2 * (1 - Phi(1)):.4f}", "0.003", "4rem") + "</p>"
     + r"""<details><summary>Dica</summary><p>Bilateral: \(\alpha\) se divide em 0.025 em cada ponta, e o p-valor soma as duas pontas, as áreas
 abaixo de \(-|z|\) e acima de \(|z|\).</p></details>""",
-    "Isso: z = (6.25 − 5)/(10/√64) = 1.25/1.25 = 1. A ponta direita com 0.025 começa em z = 1.96 (Φ(1.96) = 0.975). "
+    "Isso: σ_x̄ = 10/√64 = 1.25, e z = (6.25 − 5)/1.25 = 1. A ponta direita com 0.025 começa em z = 1.96 (Φ(1.96) = 0.975). "
     "p = 2(1 − Φ(1)) = 2 · 0.1587 = 0.317 > 0.05: z fora da região de rejeição e p > α dizem a mesma coisa, não rejeitar H₀.")
+
+# ---------------------------------------------------------------- potência
+potencia = rf"""
+<p>O teste do QI da <a href="#testez">seção do teste z</a>: \(H_0\) diz que o QI dos alunos segue \(N(100, 15^2)\), \(H_A\) diz que a média
+é maior que 100, a estatística é a média amostral \(\bar x\) de 9 alunos (\(\sigma_{{\bar x}} = 5\)) e, com \(\alpha = 0.05\), rejeita-se
+\(H_0\) se \(\bar x \ge c = {C9:.2f}\).</p>
+<div class="callout"><p><b>Com o que padronizar.</b> Escreva a probabilidade com a barra e olhe o que vem depois do "\(\mid\)":
+padronize com a média e o desvio dessa hipótese.</p>
+<table style="width:auto">
+<tr><th>o que se quer</th><th>a probabilidade</th><th>padroniza com</th></tr>
+<tr><td>valor crítico, \(\alpha\), p-valor</td><td>\(P(\ldots \mid H_0)\)</td><td>\(H_0\)</td></tr>
+<tr><td>potência, \(\beta\)</td><td>\(P(\ldots \mid H_A)\)</td><td>\(H_A\)</td></tr>
+</table></div>
+<p>Qual é a potência do teste com \(\alpha = 0.05\) se a média verdadeira dos alunos for 110? A região já saiu com \(H_0\), no teste z:
+\(\bar x \ge {C9:.2f}\), e essa linha não muda mais. A potência é a probabilidade dela com \(H_A\), \(P(\bar x \ge {C9:.2f} \mid \mu_A = 110)\).
+A barra diz \(\mu_A = 110\), então \(\bar x \sim N(110, 5^2)\), e a padronização usa a média 110:</p>
+$$\text{{potência}} = P\!\left(Z \ge \frac{{c - \mu_A}}{{\sigma_{{\bar x}}}}\right) = P\!\left(Z \ge \frac{{{C9:.2f} - 110}}{{5}}\right)
+= 1 - \Phi({(C9 - 110) / 5:.3f}) = \Phi({(110 - C9) / 5:.3f}) \approx {POW110:.3f}$$
+<p>(\(1 - \Phi(-a) = \Phi(a)\), porque a Normal padrão é simétrica em torno de 0.) O valor de \(\Phi(0.355)\) fica entre as linhas 0.35 e
+0.36 da tabela da revisão. Essa conta padroniza com \(\mu_A\), então o número \({(C9 - 110) / 5:.3f}\) não é o \(z\) do teste, que sempre usa \(\mu_0\).</p>
+""" + pdf_plot(
+    [("H₀: N(100, 5²)", n0, ACC, False, .02, .075), ("H_A: N(110, 5²)", nA, MUT, True, .74, .075)],
+    f"A mesma região de rejeição, x̄ ≥ {C9:.1f}, lida nas duas curvas: a área pintada sob H₀ é α = 0.05; a área hachurada sob H_A é a potência, {POW110:.2f}.",
+    xlabel="x̄", xlo=lo9, xscale=hi9 - lo9, ymax=.095,
+    fills=[(right_of(n0, U(C9, lo9, hi9)), ACC, "α", U(112.5, lo9, hi9), .006),
+           (right_of(nA, U(C9, lo9, hi9)), MUT, f"potência {POW110:.2f}", U(123, lo9, hi9), .035, "hatch")],
+    marks=[(U(C9, lo9, hi9), lambda u: .088, f"{C9:.1f}", ACC)]) + rf"""
+<p>Quanto mais as duas curvas se sobrepõem, menor a potência, porque menos área de \(H_A\) fica na região de rejeição. Para separar as curvas sem mudar as médias, é preciso estreitá-las, e isso se faz com mais dados:</p>
+""" + quote(r"""<p>Typically we can increase the power of a test by increasing the amount of data and thereby decreasing the variance of the null and
+alternative distributions. In experimental design it is important to determine ahead of time the number of trials or subjects needed to achieve
+a desired power.</p>""", src("<i>Null Hypothesis Significance Testing I</i>, §4.4.2")) + rf"""
+<h3>Quantos dados para uma potência desejada?</h3>
+<p>Mesmo teste do QI, \(\alpha = 0.05\), mas agora com \(\mu_A = 105\), mais perto de 100. Quantos alunos são precisos para a potência chegar a 0.9?</p>
+<p>Com \(n\) alunos, \(\sigma_{{\bar x}} = 15/\sqrt{{n}}\), e o valor crítico e a potência dependem de \(n\):</p>
+$$\begin{{aligned}}
+c &= 100 + 1.645 \cdot \frac{{15}}{{\sqrt{{n}}}} \\[6pt]
+\text{{potência}}(n) &= P(\bar x \ge c \mid \mu_A = 105) = 1 - \Phi\!\left(\frac{{c - 105}}{{15/\sqrt{{n}}}}\right)
+\end{{aligned}}$$
+<p>A primeira forma de achar \(n\) é tentar valores:</p>
+<table>
+<tr><th>\(n\)</th><th class="num">\(\sigma_{{\bar x}} = 15/\sqrt{{n}}\)</th><th class="num">\(c\)</th><th class="num">\(\frac{{c - 105}}{{\sigma_{{\bar x}}}}\)</th><th class="num">potência</th></tr>
+""" + "".join(
+    f'<tr><td class="num">{n}</td><td class="num">{15 / math.sqrt(n):.3f}</td><td class="num">{100 + Z05 * 15 / math.sqrt(n):.3f}</td>'
+    f'<td class="num">{(100 + Z05 * 15 / math.sqrt(n) - 105) / (15 / math.sqrt(n)):.3f}</td>'
+    f'<td class="num">{1 - Phi((100 + Z05 * 15 / math.sqrt(n) - 105) / (15 / math.sqrt(n))):.3f}</td></tr>'
+    for n in (9, 49, 77, 78)) + rf"""
+</table>
+<p>Com 77 alunos a potência fica um pouco abaixo de 0.9, e com 78 passa. A segunda forma é resolver a conta. A potência é 0.9 quando o
+número dentro do \(\Phi\) é o ponto com área 0.9 à direita, \(-z_{{0.1}} = -1.2816\) (o simétrico do \(z_{{0.1}} = 1.2816\) da revisão):</p>
+$$\begin{{aligned}}
+\frac{{c - 105}}{{15/\sqrt{{n}}}} &= -1.2816 \\[6pt]
+\frac{{100 - 105}}{{15/\sqrt{{n}}}} + 1.645 &= -1.2816 &&\text{{substituindo }} c \\[6pt]
+-\frac{{5\sqrt{{n}}}}{{15}} + 1.645 &= -1.2816 \\[6pt]
+\frac{{5\sqrt{{n}}}}{{15}} &= 1.645 + 1.2816 = 2.9266 \\[6pt]
+\sqrt{{n}} &= 8.780, \qquad n = 77.08
+\end{{aligned}}$$
+<p>Como \(n\) é inteiro e a potência tem que chegar a 0.9, arredonde para cima: \(n = 78\), como na tabela.</p>
+<div class="callout"><p><b>Atalho.</b> A conta acima, resolvida com letras uma vez só, vale para qualquer teste unilateral à direita com a
+Normal:</p>
+$$n = \left(\frac{{(z_\alpha + z_\beta)\,\sigma}}{{\mu_A - \mu_0}}\right)^2$$
+<ul>
+<li>\(z_\alpha\): o \(z\) com área \(\alpha\) à direita. Com \(\alpha = 0.05\), \(z_{{0.05}} = 1.645\).</li>
+<li>\(z_\beta\): o \(z\) com área \(\beta = 1 - \text{{potência}}\) à direita. Com potência 0.9, \(\beta = 0.1\) e \(z_{{0.1}} = 1.2816\).</li>
+<li>\(\sigma\): o desvio padrão de uma medição, 15 (e não \(\sigma_{{\bar x}}\), que depende do \(n\) que se procura).</li>
+<li>\(\mu_A - \mu_0\): a distância entre as médias de \(H_A\) e \(H_0\), \(105 - 100 = 5\).</li>
+</ul>
+<p>Com os números do QI:</p>
+$$n = \left(\frac{{(1.645 + 1.2816) \cdot 15}}{{5}}\right)^2 = 77.08$$
+<p>Se esquecer a fórmula na prova, refaça a conta passo a passo, como acima.</p></div>
+"""
 
 # ---------------------------------------------------------------- objetivo: L04 = MPS08 problema 3
 lo_r, hi_r = 28, 56
@@ -452,7 +488,8 @@ mistakenly given tickets. You should assume this means that they set the thresho
 <p>(c) What is the power of this test with the alternative hypothesis that the car is traveling at 45 miles per hour? How many cameras are needed
 to achieve a power of 0.9 with \(\alpha = 0.04\)?</p>""", f'<a href="{MPS08}">MPS08</a>, problema 3 (L04)') + r"""
 <p>Três radares medem a velocidade de um carro, com limite de 40 milhas por hora. Cada leitura é a velocidade verdadeira \(\mu\) mais um erro
-\(N(0, 5^2)\), então cada leitura segue \(N(\mu, 5^2)\), e a média \(\bar x\) das três leituras é a estatística de teste.</p>
+\(N(0, 5^2)\), então cada leitura segue \(N(\mu, 5^2)\): \(\sigma = 5\) é o desvio padrão de uma medição. A média amostral \(\bar x\) das
+três leituras é a estatística de teste.</p>
 <h3>(a) As hipóteses</h3>
 """ + mc(
     r"A suposição padrão é que o carro não está acima do limite. Quais são \(H_0\) e \(H_A\)?",
@@ -475,13 +512,13 @@ to achieve a power of 0.9 with \(\alpha = 0.04\)?</p>""", f'<a href="{MPS08}">MP
 à direita, quanto maior \(\mu\), maior a chance de \(\bar x\) passar do limiar, e o maior \(\mu\)
 de \(H_0\) é 40. É o "exactly 40 mph" do enunciado.</p>
 """ + check(
-    r"""<p>Com \(\mu = 40\), \(\bar x\) das 3 leituras segue \(N(40, \sigma^2)\) com desvio padrão \(\sigma\) = """ + num(f"{SD3:.4f}", "0.005", "4rem")
+    r"""<p>Com \(\mu = 40\), \(\bar x\) das 3 leituras segue \(N(40, \sigma_{\bar x}^2)\), com \(\sigma_{\bar x}\) = """ + num(f"{SD3:.4f}", "0.005", "4rem")
     + r"""</p><p>O \(z\) com área 0.04 à direita: \(z_{0.04}\) = """ + num(f"{Z04}", "0.006", "4rem")
     + r"""</p><p>O limiar: multa se \(\bar x \ge\) """ + num(f"{RADAR_C:.3f}", "0.03", "4rem") + "</p>"
-    + r"""<details><summary>Dica</summary><p>A média de \(n\) dados \(N(\mu, 5^2)\) tem desvio padrão \(5/\sqrt n\). Para \(z_{0.04}\), procure
-\(\Phi(z) = 0.96\) na tabela da revisão. O limiar é \(40 + z_{0.04}\,\sigma\).</p></details>""",
-    f"Isso: σ = 5/√3 ≈ 2.887; Φ(z) = 0.96 fica entre Φ(1.75) = 0.9599 e Φ(1.76) = 0.9608, z₀.₀₄ ≈ 1.751; "
-    f"limiar = 40 + 1.751 · 2.887 ≈ 45.05. Confira no <a href='{MPS08G}'>MPS08G</a>: 45.054.") + r"""
+    + r"""<details><summary>Dica</summary><p>\(\sigma_{\bar x} = \sigma/\sqrt n\), com \(\sigma = 5\). Para \(z_{0.04}\), procure
+\(\Phi(z) = 0.96\) na tabela da revisão. O limiar é o valor crítico \(c = \mu_0 + z_{0.04}\,\sigma_{\bar x}\).</p></details>""",
+    f"Isso: σ_x̄ = 5/√3 ≈ 2.887; Φ(z) = 0.96 fica entre Φ(1.75) = 0.9599 e Φ(1.76) = 0.9608, z₀.₀₄ ≈ 1.751; "
+    f"c = 40 + 1.751 · 2.887 ≈ 45.05. Confira no <a href='{MPS08G}'>MPS08G</a>: 45.054.") + r"""
 <h3>(b)(ii) O esboço</h3>
 """ + check(
     r"""<p>O esboço é a curva da distribuição nula N(40, """ + num("25/3", "0.02", "4rem") + r""") (a variância), com a área à
@@ -509,8 +546,8 @@ direita do limiar pintada. Essa área vale """ + num("0.04", "0.002", "4rem") + 
     r"""<p>Potência com \(H_A: \mu = 45\) e os 3 radares: """ + num(f"{RADAR_POW:.4f}", "0.006", "4rem")
     + r"""</p><p>Número de radares para potência 0.9 com \(\alpha = 0.04\): """ + num("10", "0.01", "3rem") + "</p>"
     + r"""<details><summary>Dica</summary><p>Potência: a probabilidade de \(\bar x \ge 45.05\) com \(\bar x \sim N(45, 5^2/3)\); padronize com a
-média 45. Radares: refaça a conta do QI com \(z_{0.04}\) no lugar de 1.645, desvio de um dado 5 e distância entre as médias \(45 - 40\).</p></details>""",
-    f"Isso. Potência: z = (45.054 − 45)/2.887 ≈ 0.019, e 1 − Φ(0.019) ≈ 1 − 0.508 = 0.492 (o MPS08G dá 0.493). "
+média 45. Radares: refaça a conta do QI com \(z_{0.04}\) no lugar de 1.645, \(\sigma = 5\) e \(\mu_A - \mu_0 = 45 - 40\).</p></details>""",
+    f"Isso. Potência: (c − μ_A)/σ_x̄ = (45.054 − 45)/2.887 ≈ 0.019, e 1 − Φ(0.019) ≈ 1 − 0.508 = 0.492 (o MPS08G dá 0.493). "
     f"Radares: a mesma conta dá (45 − 40)/(5/√n) = 1.751 + 1.2816, e (45 − 40)/(5/√n) = √n, então √n = 3.032 e n = 9.19; arredondando para cima, n = 10. "
     f"Confira no <a href='{MPS08G}'>MPS08G</a>.") + r"""
 <h3>P2-23.2 Q4.4 e Q4.5</h3>
@@ -543,10 +580,10 @@ receita = r"""
 <ol class="spaced">
 <li>Hipóteses: \(H_0\) é o padrão, "nada de especial"; \(H_A\) é o que se quer mostrar. Uma faixa de valores é composta; um valor só é simples.</li>
 <li>Lado: \(H_A\) com \(>\) ou \(<\) é unilateral, com a região de rejeição numa ponta; com \(\ne\), bilateral, com \(\alpha/2\) em cada ponta.</li>
-<li>Distribuição nula: a da estatística supondo \(H_0\). A média de \(n\) dados \(N(\mu, \sigma^2)\) segue \(N(\mu, \sigma^2/n)\). Com \(H_0\) composta, use o valor da fronteira (o pior caso).</li>
-<li>Região de rejeição: discreta, junte as casas das pontas enquanto a soma não passar de \(\alpha\); Normal à direita, comece no valor crítico \(\mu_0 + z_\alpha\,\sigma/\sqrt n\).</li>
+<li>Distribuição nula: a da estatística supondo \(H_0\). A média amostral de \(n\) medições \(N(\mu, \sigma^2)\) segue \(N(\mu, \sigma_{\bar x}^2)\), com \(\sigma_{\bar x} = \sigma/\sqrt n\). Com \(H_0\) composta, use o valor da fronteira (o pior caso).</li>
+<li>Região de rejeição: discreta, junte as casas das pontas enquanto a soma não passar de \(\alpha\). Normal: teste z, \(z = (\bar x - \mu_0)/\sigma_{\bar x}\), e à direita rejeite se \(z \ge z_\alpha\), o mesmo que \(\bar x \ge c = \mu_0 + z_\alpha\,\sigma_{\bar x}\).</li>
 <li>Decisão: rejeite \(H_0\) se a estatística cair na região, o mesmo que p-valor \(< \alpha\). Senão, "os dados não sustentam rejeitar \(H_0\)".</li>
-<li>Potência: a probabilidade da mesma região com \(H_A\) (padronize com a média de \(H_A\)). \(n\) para uma potência: resolva potência\((n)\) = meta e arredonde para cima.</li>
+<li>Potência: a probabilidade da mesma região com \(H_A\), \(P(Z \ge (c - \mu_A)/\sigma_{\bar x})\). \(n\) para uma potência: resolva potência\((n)\) = meta e arredonde para cima.</li>
 </ol></div>
 """
 
@@ -580,8 +617,10 @@ SPEC = {
         {"id": "ingredientes", "heading": "Os ingredientes de um teste de hipóteses", "html": ingredientes},
         {"id": "erros", "heading": "Erros, nível de significância e potência", "html": erros},
         {"id": "normal", "heading": "Revisão da P1: a Normal e a tabela Φ", "html": revisao},
-        {"id": "critico", "heading": "Dados contínuos: valor crítico e potência", "html": critico},
+        {"id": "critico", "heading": "Dados contínuos: o valor crítico", "html": critico},
+        {"id": "testez", "heading": "O teste z", "html": testez},
         {"id": "pvalor", "heading": "O p-valor", "html": pvalor},
+        {"id": "potencia", "heading": "Potência com a Normal e número de dados", "html": potencia},
         {"id": "objetivo", "heading": "O objetivo: L04 (MPS08 problema 3) e P2-23.2 Q4.4–4.5", "html": objetivo},
         {"id": "receita", "heading": "Como resolver", "html": receita},
         {"id": "fontes", "heading": "O que ficou de fora do MIT17", "html": fontes},
@@ -606,9 +645,9 @@ SPEC = {
              {"text": r"não rejeitar \(H_0\), porque \(p > 0\)", "correct": False, "feedback": r"O p-valor se compara com α, e não com 0. \(0.03 < 0.05\): rejeita-se \(H_0\)."},
              {"text": r"aceitar \(H_0\), porque \(p\) é pequeno", "correct": False, "feedback": r"p pequeno é evidência contra \(H_0\): \(0.03 < 0.05\), rejeita-se. E o teste nunca \"aceita\" \(H_0\)."}]},
         {"question": r"Com o mesmo \(\alpha\) e a mesma \(H_A\), o número de dados passa de 9 para 36. O que acontece com a potência?",
-         "ref": [("critico", "Dados contínuos: valor crítico e potência")],
+         "ref": [("potencia", "Potência com a Normal e número de dados")],
          "options": [
-             {"text": "aumenta, porque as curvas ficam mais estreitas", "correct": True, "feedback": r"Isso: o desvio padrão de \(\bar x\) cai de \(\sigma/3\) para \(\sigma/6\), as curvas de \(H_0\) e \(H_A\) se sobrepõem menos, e a potência sobe."},
+             {"text": "aumenta, porque as curvas ficam mais estreitas", "correct": True, "feedback": r"Isso: \(\sigma_{\bar x}\) cai de \(\sigma/3\) para \(\sigma/6\), as curvas de \(H_0\) e \(H_A\) se sobrepõem menos, e a potência sobe."},
              {"text": "diminui, porque o valor crítico fica mais perto", "correct": False, "feedback": r"O valor crítico chega mais perto de \(\mu_0\), e isso aumenta a região de rejeição. A potência sobe."},
              {"text": "não muda, porque α e a hipótese são os mesmos", "correct": False, "feedback": r"α fica igual, mas a curva de \(H_A\) fica mais estreita e põe mais área na região de rejeição. A potência sobe."}]},
     ],

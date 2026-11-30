@@ -41,6 +41,7 @@ PARTS = [
     ]),
     ("Testes de hipóteses", [
         ("0007", "0007-testes-de-hipoteses", "Testes de hipóteses (NHST)", "MIT17, L04 (MPS08 3), P2-23.2 Q4.4–4.5"),
+        ("0007T", "0007-treino-teste-z", "Treino: teste z", "0007, MEX2 1 e 17"),
     ]),
 ]
 LESSONS = [les for _, group in PARTS for les in group]
@@ -582,7 +583,8 @@ def build(spec, out):
             .replace("</style>", EXTRA_CSS + "</style>", 1)
             .replace("</head>", f"<script>{LIVE_JS}</script>\n</head>", 1)
             .replace("</body>", f"<script>{check_js}</script>\n<script>{QUIZ_MATH_JS}</script>\n<script>{ink_js}</script>\n<script>{SQUARE_JS}</script>\n<script>{AXIS_JS}</script>\n<script>{PLACE_JS}</script>\n</body>"))
-    num = Path(out).name[:4]
+    # The page's id comes from PARTS (by file name), so a practice page like 0007T keeps its own notes collection.
+    num = next((n for n, stem, *_ in LESSONS if stem == Path(out).stem), Path(out).name[:4])
     lesson = any(n == num for n, *_ in LESSONS)
     if lesson:
         page = page.replace("<h1>", site_nav(num) + "\n<h1>", 1)
