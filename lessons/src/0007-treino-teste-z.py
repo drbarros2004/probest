@@ -62,7 +62,8 @@ phi_table = ('<table style="width:auto"><tr>' + "".join(r'<th class="num">\(z\)<
 # ---------------------------------------------------------------- como usar
 intro = rf"""
 <p>Cada exercício pede um passo só do <a href="{L7}#testez">teste z da lição 0007</a>, do mais fácil ao mais difícil. Quando um travar, a
-dica diz qual seção da 0007 rever. Os dois últimos blocos são problemas do MEX2, a prática de prova do MIT.</p>
+dica diz qual seção da 0007 rever. O bloco 1 e o último são problemas do MEX2, a prática de prova do MIT. O bloco 6 mistura os tipos de
+exercício fora de ordem, como numa prova.</p>
 <p>A tabela abaixo é a da Normal padrão, \(\Phi(z) = P(Z \le z)\), com linhas de 0.05 em 0.05, como na prova. Ela só tem \(z \ge 0\). Para
 \(z\) negativo, use a simetria: \(\Phi(-a) = 1 - \Phi(a)\). Para um \(z\) entre duas linhas, interpole: \(\Phi(1.625)\) fica no meio de
 \(\Phi(1.60)\) e \(\Phi(1.65)\).</p>
@@ -148,6 +149,94 @@ potencia = rf"""<p>Ainda as entregas: rejeita-se \(H_0\) se \(\bar x \ge c = {C:
     f"Potência = P(Z ≥ −1.355) = Φ(1.355), pela simetria.<br>Φ(1.355) fica entre Φ(1.35) = 0.9115 e Φ(1.40) = 0.9192: ≈ {POW:.4f}.<br>"
     "Um app que entrega em 33 minutos é pego 91% das vezes. O −1.355 não é o z do teste, que usa sempre μ₀ = 30.")
 
+# ---------------------------------------------------------------- misturado: qual curva, qual área
+PB = 1 - T(1.7)                              # café, left tail: Φ(−1.7)
+PC = 2 * (1 - T(1.5))                        # thermometer, two-sided
+CD = 500 - Z05 * 1                           # café critical value, left
+POWD = T(CD - 497.5)                         # Φ(0.855)
+Z01 = 2.30 + .05 * (.99 - round(Phi(2.30), 4)) / (round(Phi(2.35), 4) - round(Phi(2.30), 4))
+CF = 200 + Z01 * 2
+assert abs(PB - .0446) < 1e-4 and abs(PC - .1336) < 1e-4 and abs(POWD - .8037) < 3e-4 and abs(CF - 204.65) < .01
+
+
+def item(k, story, question, options, body, ok):
+    return f"<h3>Item {k}</h3>{story}" + mc(question, options) + check(body, ok)
+
+
+misturado = r"""
+<p>Até aqui, cada bloco dizia qual passo fazer. Na prova, o primeiro passo é escolher: qual distribuição, sob qual hipótese, e qual área
+dela. Os itens abaixo misturam os tipos de propósito: moeda e Normal, cauda à direita, à esquerda e bilateral, p-valor, \(\alpha\), valor
+crítico e potência. Em cada um, responda primeiro a pergunta da curva e só depois faça a conta.</p>
+""" + item(1,
+    r"<p>Pacotes de café: o peso de um pacote segue \(N(\mu, 6^2)\) gramas, e o padrão é \(\mu = 500\). A suspeita é que a máquina enche "
+    r"de menos (\(H_A: \mu < 500\)). Em 36 pacotes, \(\bar x = 498.3\).</p>",
+    r"O p-valor é qual área?",
+    [(r"à esquerda de \(z = -1.7\) na \(N(0, 1)\)", True,
+      "Isso. σ_x̄ = 6/√36 = 1 e z = (498.3 − 500)/1 = −1.7. H_A aponta para baixo, então \"mais extremo\" é mais à esquerda."),
+     (r"à direita de \(z = -1.7\) na \(N(0, 1)\)", False,
+      "Essa área vale 0.955: é a de dados menos extremos. H_A: μ < 500 aponta para a esquerda, e o p-valor é a área à esquerda de z."),
+     (r"nas duas pontas além de \(\pm 1.7\)", False,
+      "As duas pontas são do teste bilateral (μ ≠ 500). Aqui H_A tem um lado só, μ < 500: só a ponta esquerda.")],
+    r"<p>p-valor = " + num(f"{PB:.4f}", "0.002") + "</p>",
+    f"Isso.<br>p = P(Z ≤ −1.7) = Φ(−1.7) = 1 − Φ(1.7) = 1 − 0.9554 = {PB:.4f}.<br>Com α = 0.05, p &lt; α: rejeita H₀.") + item(2,
+    r"<p>Uma moeda é lançada 10 vezes para testar \(H_0: \theta = 0.5\) contra \(H_A: \theta > 0.5\). A região de rejeição é "
+    r"\(\{8, 9, 10\}\) caras.</p>",
+    r"O nível de significância \(\alpha\) é qual soma?",
+    [(r"das casas \(\{8, 9, 10\}\) na Binomial\((10, 0.5)\)", True,
+      "Isso. α = P(rejeitar | H₀): a probabilidade da região, com a distribuição de H₀."),
+     (r"das casas \(\{0, \ldots, 7\}\) na Binomial\((10, 0.5)\)", False,
+      "Essa é a probabilidade de não rejeitar com H₀, 1 − α. α é a da região de rejeição, {8, 9, 10}."),
+     (r"das casas \(\{8, 9, 10\}\) na Binomial\((10, 0.7)\)", False,
+      "Com θ = 0.7, a soma da região é a potência nesse θ. α usa a distribuição de H₀, θ = 0.5.")],
+    r"<p>\(\alpha\) = " + num(f"{56 / 1024:.4f}", "0.002") + "</p>"
+    + tip(r"\(p(x \mid \theta = 0.5) = \binom{10}{x}/1024\), com \(\binom{10}{8} = 45\)."),
+    "Isso.<br>P(8) + P(9) + P(10) = (45 + 10 + 1)/1024 = 56/1024 ≈ 0.0547.<br>Um pouco acima de 0.05: com α = 0.05 essa região não serviria, e ficaria {9, 10}.") + item(3,
+    r"<p>Pães: o peso de um pão segue \(N(\mu, 10^2)\) gramas. Para testar \(H_0: \mu = 200\) contra \(H_A: \mu > 200\) com 25 pães e "
+    r"\(\alpha = 0.01\), rejeita-se \(H_0\) se \(\bar x \ge c\).</p>",
+    r"O valor crítico \(c\), em gramas, deixa 0.01 à direita de qual curva?",
+    [(r"da \(N(200, 2^2)\), a de \(\bar x\) com \(H_0\)", True,
+      "Isso. c é dado em gramas, na escala de x̄, e α é calculado com H₀: x̄ ~ N(200, σ_x̄²), com σ_x̄ = 10/√25 = 2."),
+     (r"da \(N(200, 10^2)\), a de um pão com \(H_0\)", False,
+      "N(200, 10²) é a de um pão só. A estatística é a média de 25 pães, com σ_x̄ = 10/√25 = 2."),
+     (r"da \(N(0, 1)\), e então \(c = z_{0.01}\)", False,
+      "Na N(0, 1) sai z₀.₀₁ ≈ 2.326, que está em desvios padrão. c está em gramas: c = 200 + 2.326 · 2.")],
+    r"<p>\(c\) = " + num(f"{CF:.2f}", "0.03") + " gramas</p>"
+    + tip(r"\(z_{0.01}\): procure \(\Phi(z) = 0.99\) na tabela, entre as linhas 2.30 e 2.35. Depois, \(c = \mu_0 + z_{0.01}\,\sigma_{\bar x}\)."),
+    f"Isso.<br>σ_x̄ = 10/√25 = 2.<br>Φ(z) = 0.99 fica entre Φ(2.30) = 0.9893 e Φ(2.35) = 0.9906: z₀.₀₁ ≈ {Z01:.3f}.<br>c = 200 + {Z01:.3f} · 2 ≈ {CF:.2f} gramas.") + item(4,
+    r"<p>Uma moeda é lançada 10 vezes para testar \(H_0: \theta = 0.5\) contra \(H_A: \theta > 0.5\). Saíram 9 caras.</p>",
+    r"O p-valor é qual soma?",
+    [(r"\(P(X \ge 9)\) com \(X \sim\) Binomial\((10, 0.5)\)", True,
+      "Isso. \"Pelo menos tão extremo\" com H_A: θ > 0.5 é 9 caras ou mais, com a distribuição de H₀."),
+     (r"\(P(X = 9)\) com \(X \sim\) Binomial\((10, 0.5)\)", False,
+      "O p-valor não é só a chance do dado observado: soma tudo o que é pelo menos tão extremo, 9 e 10 caras."),
+     (r"\(P(X \ge 9)\) com \(X \sim\) Binomial\((10, 0.9)\)", False,
+      "θ = 0.9 é uma hipótese escolhida pelo dado. O p-valor supõe H₀, θ = 0.5.")],
+    r"<p>p-valor = " + num(f"{11 / 1024:.4f}", "0.001") + "</p>",
+    "Isso.<br>P(9) + P(10) = (10 + 1)/1024 = 11/1024 ≈ 0.0107.<br>Com α = 0.05, p &lt; α: rejeita H₀. O mesmo que 9 cair na região {9, 10}.") + item(5,
+    r"<p>De volta ao café do item 1: \(\sigma_{\bar x} = 1\), \(H_A: \mu < 500\), \(\alpha = 0.05\), e rejeita-se \(H_0\) se "
+    rf"\(\bar x \le c = {CD:.3f}\). A média verdadeira é 497.5 gramas.</p>",
+    r"A potência é qual área?",
+    [(r"à esquerda de \(c\) na \(N(497.5, 1^2)\)", True,
+      "Isso. Potência = P(rejeitar | H_A): a mesma região, x̄ ≤ c, com a curva de H_A, média 497.5."),
+     (r"à esquerda de \(c\) na \(N(500, 1^2)\)", False,
+      "Com a curva de H₀, a área da região é α = 0.05. A potência usa a curva de H_A, média 497.5."),
+     (r"à direita de \(c\) na \(N(497.5, 1^2)\)", False,
+      "À direita de c fica a região de não rejeição: essa área é β, o erro tipo II. A potência é a da região, à esquerda.")],
+    r"<p>potência = " + num(f"{POWD:.4f}", "0.004") + "</p>"
+    + tip(r"Padronize \(c\) com a média de \(H_A\), 497.5. A área é à esquerda, então é \(\Phi\) direto."),
+    f"Isso.<br>(c − μ_A)/σ_x̄ = ({CD:.3f} − 497.5)/1 = {CD - 497.5:.3f}.<br>Potência = Φ({CD - 497.5:.3f}): entre Φ(0.85) = 0.8023 e Φ(0.90) = 0.8159, ≈ {POWD:.3f}.") + item(6,
+    r"<p>Um termômetro deveria marcar 20 °C numa câmara de teste. Cada leitura segue \(N(\mu, 3^2)\), e a pergunta é se ele está "
+    r"descalibrado, para qualquer lado (\(H_A: \mu \ne 20\)). Em 9 leituras, \(\bar x = 21.5\).</p>",
+    r"O p-valor é qual área?",
+    [(r"nas duas pontas além de \(\pm 1.5\) na \(N(0, 1)\)", True,
+      "Isso. σ_x̄ = 3/√9 = 1 e z = (21.5 − 20)/1 = 1.5. Bilateral: um z de −1.5 seria tão extremo quanto."),
+     (r"só na ponta à direita de \(1.5\) na \(N(0, 1)\)", False,
+      "Uma ponta só seria o teste unilateral. H_A: μ ≠ 20 aceita os dois lados: soma as duas pontas."),
+     (r"nas duas pontas além de \(\pm 1.96\) na \(N(0, 1)\)", False,
+      "A área além de ±1.96 é α = 0.05, fixada antes dos dados. O p-valor usa o z observado, 1.5.")],
+    r"<p>p-valor = " + num(f"{PC:.4f}", "0.003") + "</p>",
+    f"Isso.<br>p = 2 · (1 − Φ(1.5)) = 2 · (1 − 0.9332) = 2 · 0.0668 = {PC:.4f}.<br>Com α = 0.05, p &gt; α: não rejeita H₀.")
+
 # ---------------------------------------------------------------- MEX2 17
 mex17 = rf"""
 <p>O problema 17 do <a href="{MEX2}">MEX2</a>: são 49 dados, com média amostral 6.25 e variância amostral 12. As hipóteses são</p>
@@ -170,7 +259,7 @@ mex17 = rf"""
 
 SPEC = {
     "title": "0007T · Treino: teste z",
-    "subtitle": "Treino da lição 0007 · um passo por exercício, do mais fácil ao mais difícil · MEX2 problemas 1 e 17",
+    "subtitle": "Treino da lição 0007 · um passo por exercício, depois tudo misturado · MEX2 problemas 1 e 17",
     "sections": [
         {"id": "como", "heading": "Como usar e a tabela Φ", "html": intro},
         {"id": "tabela", "heading": "1. Ler a tabela da Normal", "html": tabela},
@@ -178,7 +267,8 @@ SPEC = {
         {"id": "decidir", "heading": "3. Decidir: z e p-valor", "html": decidir},
         {"id": "critico", "heading": "4. O valor crítico em minutos", "html": critico},
         {"id": "potencia", "heading": "5. A potência", "html": potencia},
-        {"id": "mex17", "heading": "6. MEX2 problema 17", "html": mex17},
+        {"id": "misturado", "heading": "6. Misturado: qual curva, qual área?", "html": misturado},
+        {"id": "mex17", "heading": "7. MEX2 problema 17", "html": mex17},
     ],
 }
 
