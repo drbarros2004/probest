@@ -1,0 +1,208 @@
+% Simulado da P2 de COE241 no formato da P2-23.2 (mesma estrutura e valores, números novos).
+% Build: latexmk -pdf p2-simulado-1.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist[enumerate,1]{label=\arabic*., leftmargin=2em, itemsep=10pt}
+\setlist[enumerate,2]{label=\Alph*., leftmargin=2em, itemsep=2pt}
+
+\newcommand{\questao}[2]{\par\bigskip{\large\textbf{#1ª Questão:}} (valor #2)\par\medskip}
+\newcommand{\pts}[1]{(#1)}
+\newcommand{\espaco}[1]{\par\vspace*{#1}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{COE241 -- Estatística e Modelos Probabilísticos}}\\[4pt]
+{\large Simulado da 2ª Prova}\\[2pt]
+{\small Questões no formato da P2-23.2, com dados novos. Material de estudo, não é uma prova oficial.}
+\end{center}
+
+\bigskip
+Nome: \rule{9cm}{0.4pt} \hfill DRE: \rule{3.5cm}{0.4pt}
+
+\bigskip
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+Questão & 1ª & 2ª & 3ª & 4ª & Total \\
+\midrule
+Valor & 3,0 & 2,5 & 2,0 & 2,5 & 10,0 \\
+Nota & & & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bigskip
+\textbf{Instruções.} Justifique todas as respostas e mostre as contas. As tabelas da última página podem ser usadas.
+
+% ---------------------------------------------------------------- Q1
+\newpage
+\questao{1}{3.0}
+Considere que você pega um dado de uma caixa contendo 1 dado de 4 faces, 3 dados de 6 faces e 6 dados de 10 faces. Você rola o dado
+uma vez e obtém o resultado 3. Considere $\theta$ a variável que representa o número de faces do dado (hipótese) e $x_1$ a variável que
+representa o único resultado observado ($x_1 = 3$).
+
+\begin{enumerate}
+\item \pts{1.0} Faça uma tabela de inferência Bayesiana com as seguintes colunas: hipóteses, prior, likelihood, numerador de Bayes e
+posterior, considerando o resultado do experimento. Mostre como você calculou cada um dos valores da tabela. Lembre-se que o seu objetivo é
+saber qual a distribuição de probabilidade de $\theta$, ou seja, a probabilidade de cada um dos dados ter sido o dado usado no experimento a
+partir da observação do resultado.
+\espaco{5cm}
+\item \pts{0.7} Qual a \emph{prior predictive probability} de $x_1$?
+\espaco{2.5cm}
+\item \pts{0.6} Qual o \emph{maximum a posteriori} (MAP) de $\theta$?
+\espaco{2.5cm}
+\item \pts{0.7} A partir do resultado do primeiro lançamento, compute a probabilidade do próximo lançamento ser um 5, ou seja, você deve
+calcular a \emph{posterior predictive probability} para o próximo lançamento ser um 5.
+\end{enumerate}
+
+% ---------------------------------------------------------------- Q2
+\newpage
+\questao{2}{2.5}
+Considere que você obteve uma amostra com $x$ pacotes entregues sem erro em $n$ pacotes enviados por um enlace de rede. Você quer testar a
+hipótese de que o número de pacotes entregues sem erro $X$ pode ser representado por uma variável aleatória binomial com parâmetro
+$p = 0.9$. Você deve usar o \emph{general likelihood ratio test} para testar a hipótese $H_0: p = 0.9$ contra $H_1: p \neq 0.9$. A função
+de massa de probabilidade de uma variável aleatória binomial é dada por
+\[
+p_X(x) = \binom{n}{x} p^x (1-p)^{n-x}.
+\]
+
+\begin{enumerate}
+\item \pts{1.0} Defina a estatística do teste $\Lambda$ em função de $n$ e $x$.
+\espaco{4cm}
+\item \pts{1.0} Considere que a amostra que você obteve contém $x = 84$ pacotes entregues sem erro em $n = 100$ pacotes enviados. A partir
+da amostra que você coletou, indique se a hipótese nula deve ser aceita ou não para $\alpha = 0.05$.
+\espaco{4cm}
+\item \pts{0.5} Calcule o p-valor para o seu teste.
+\end{enumerate}
+
+% ---------------------------------------------------------------- Q3
+\newpage
+\questao{3}{2.0}
+Suponha uma consulta a um banco de dados cujo tempo médio de resposta é de 120ms. Um novo índice foi criado na tentativa de diminuir o
+tempo de resposta. Com o novo índice, o tempo médio de resposta é de 110ms. Foram coletadas 12 amostras para a consulta sem o índice e 12
+amostras para a consulta com o índice. As variâncias são desconhecidas mas são iguais, sendo a variância amostral para as duas versões
+150ms$^2$.
+
+\begin{enumerate}
+\item \pts{1.0} Formule um teste para saber se a consulta com o novo índice oferece um tempo de resposta menor que a consulta sem o índice.
+\espaco{5cm}
+\item \pts{1.0} A partir da estatística do teste, calcule as regiões de aceitação e rejeição do teste e indique se a hipótese $H_0$ é
+verdadeira ou não. Considere $\alpha = 0.05$.
+\end{enumerate}
+
+% ---------------------------------------------------------------- Q4
+\newpage
+\questao{4}{2.5}
+Assinale a resposta correta, \textbf{justificando brevemente a sua resposta.}
+
+\begin{enumerate}
+\item \pts{0.4} Seja $\theta$ a probabilidade de sair cara para uma moeda defeituosa. Considere a prior de $\theta$ a distribuição
+Beta(3,5). Suponha que você jogue a moeda 6 vezes, obtendo 4 caras e 2 coroas. Qual a distribuição a posteriori (\emph{posterior
+distribution}) $f(\theta \mid x)$?
+\begin{enumerate}
+\item Beta(4,2)
+\item Beta(7,7)
+\item Beta(3,5)
+\item Beta(5,9)
+\item Não há informações suficientes para definir a posterior.
+\end{enumerate}
+\espaco{1.8cm}
+
+\item \pts{0.4} Suponha que $X$ é variável aleatória exponencial com parâmetro $\lambda$, onde $\lambda$ é desconhecido. Indique qual
+das seguintes afirmações é correta.
+\begin{enumerate}
+\item A variável aleatória é discreta, o espaço de hipóteses é discreto.
+\item A variável aleatória é discreta, o espaço de hipóteses é contínuo.
+\item A variável aleatória é contínua, o espaço de hipóteses é discreto.
+\item A variável aleatória é contínua, o espaço de hipóteses é contínuo.
+\end{enumerate}
+\espaco{1.8cm}
+
+\item \pts{0.4} O estimador de \emph{maximum likelihood} (ML) de um parâmetro $\theta$ de um modelo é o estimador $\hat\theta$ que
+maximiza a distribuição a posteriori (\emph{posterior distribution}) de $\theta$ dadas as observações.
+\begin{enumerate}
+\item Falsa
+\item Verdadeira
+\end{enumerate}
+\espaco{1.8cm}
+
+\item \pts{0.4} Para um nível de significância (\emph{significance level} $= \alpha$) fixo, a potência (\emph{power} $= (1-\beta)$) do
+teste de hipótese aumenta com o aumento do tamanho da amostra.
+\begin{enumerate}
+\item Falsa
+\item Verdadeira
+\end{enumerate}
+\espaco{1.8cm}
+
+\item \pts{0.4} O p-valor de um teste é a probabilidade de a hipótese nula $H_0$ ser verdadeira, dados os valores observados na amostra.
+\begin{enumerate}
+\item Falsa
+\item Verdadeira
+\end{enumerate}
+\espaco{1.8cm}
+
+\item \pts{0.5} Se a prior de $\theta$ é a distribuição Beta(1,1), os estimadores \emph{maximum a posteriori} (MAP) e \emph{maximum
+likelihood} (ML) de $\theta$ são iguais.
+\begin{enumerate}
+\item Falsa
+\item Verdadeira
+\end{enumerate}
+\end{enumerate}
+
+% ---------------------------------------------------------------- tabelas
+\newpage
+\section*{Tabelas}
+
+\textbf{Normal padrão.} Valor $z_\alpha$ com área $\alpha$ à direita: $P(Z > z_\alpha) = \alpha$.
+\begin{center}
+\begin{tabular}{l*{4}{c}}
+\toprule
+$\alpha$ & 0.10 & 0.05 & 0.025 & 0.01 \\
+\midrule
+$z_\alpha$ & 1.282 & 1.645 & 1.960 & 2.326 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{$t$ de Student.} Valor $t_{\alpha,\,gl}$ com área $\alpha$ à direita, para $gl$ graus de liberdade.
+\begin{center}
+\begin{tabular}{c*{4}{c}}
+\toprule
+$gl$ \textbackslash{} $\alpha$ & 0.10 & 0.05 & 0.025 & 0.01 \\
+\midrule
+20 & 1.325 & 1.725 & 2.086 & 2.528 \\
+21 & 1.323 & 1.721 & 2.080 & 2.518 \\
+22 & 1.321 & 1.717 & 2.074 & 2.508 \\
+23 & 1.319 & 1.714 & 2.069 & 2.500 \\
+24 & 1.318 & 1.711 & 2.064 & 2.492 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Qui-quadrado.} Valor $\chi^2_{\alpha,\,gl}$ com área $\alpha$ à direita, para $gl$ graus de liberdade.
+\begin{center}
+\begin{tabular}{c*{4}{c}}
+\toprule
+$gl$ \textbackslash{} $\alpha$ & 0.10 & 0.05 & 0.025 & 0.01 \\
+\midrule
+1 & 2.706 & 3.841 & 5.024 & 6.635 \\
+2 & 4.605 & 5.991 & 7.378 & 9.210 \\
+3 & 6.251 & 7.815 & 9.348 & 11.345 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

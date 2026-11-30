@@ -27,6 +27,7 @@ Tudo vem da pasta do Google Drive: https://drive.google.com/drive/folders/1epRBr
 - [P2-23.2 - Prova 2 antiga](https://drive.google.com/file/d/1UC2kRa6K_6zXryQe7irAKbvfMTQh12um/view): Q1 tabela bayesiana discreta + predictive + MAP; Q4 conceitos (Bernoulli/hipóteses, MAP, MAP = ML com prior uniforme, Beta-Binomial).
   [P2-23.2T - transcrição em Markdown](https://drive.google.com/file/d/1vI60C0n8ypcapp2u5vftlVA9ixrR1N5R/view): enunciados impressos + resumo das marcas da correção (a cópia é de um aluno, não um gabarito). Use para citar o enunciado sem abrir as fotos.
 - L04, L05, MPS07/08 (+G): ver o mapa E1.
+- [P2S1 - Simulado da P2](https://drive.google.com/file/d/1LgnEaCWGXqrpS_bOz5qL9aniRc9NTmFT/view): clone da P2-23.2 com dados novos (mesmas 4 questões e valores: tabela bayesiana dos dados + predictive + MAP; razão de verossimilhança com Binomial e p-valor; t de duas amostras; 6 itens de assinalar), tabelas z, t e χ² no fim. Sem gabarito. Fonte em `simulados/p2-simulado-1.tex` (`latexmk -pdf`).
 
 ### Mapas
 - [E1 - Ementa P2](https://docs.google.com/document/d/1G_1o_Tsb6-YAU668AKnmqLCL3KGj39MNaRZgKMjd5K8/edit): tópico → lista → Mxx.
