@@ -84,7 +84,7 @@ def binom_table(rows, rej, caption):
     body = "".join(f'<tr><th>\\(p(x \\mid \\theta = {t:g})\\)</th>'
                    + "".join(f'<td class="num"{shade if k in rej else ""}>{ROWS[t][k]:.3f}</td>' for k in range(11)) + "</tr>"
                    for t in rows)
-    return (f'<table style="table-layout:fixed"><tr><th>\\(x\\)</th>{head}</tr>{body}</table>'
+    return (f'<table style="table-layout:fixed"><col style="width:9.5rem"><tr><th>\\(x\\)</th>{head}</tr>{body}</table>'
             f'<p style="font-size:.85rem;color:var(--muted)">{caption}</p>')
 
 
@@ -163,7 +163,7 @@ conta. A ideia: supor que nada de especial acontece e ver se os dados ficariam m
 <li>Non-rejection region: the complement to the rejection region. If \(X\) is in this region we do not reject \(H_0\). Note that we say ‘do not
 reject’ rather than ‘accept’ because usually the best we can say is that the data does not support rejecting \(H_0\).</li>
 </ul>""", src("<i>Null Hypothesis Significance Testing I</i>, §3.1")) + r"""
-<p>Em português: a <b>hipótese nula</b> \(H_0\) é o padrão, "nada de especial"; a <b>hipótese alternativa</b> \(H_A\) (a P2 escreve \(H_1\)) é
+<p>Em português: a <b>hipótese nula</b> \(H_0\) é o padrão, "nada de especial"; a <b>hipótese alternativa</b> \(H_A\) é
 o que se conclui se \(H_0\) cair. A <b>estatística de teste</b> \(X\) é a conta feita com os dados. A <b>distribuição nula</b> é a
 distribuição de \(X\) supondo \(H_0\). Se \(X\) cair na <b>região de rejeição</b>, rejeita-se \(H_0\); se cair fora, na região de não rejeição,
 diz-se que os dados não sustentam rejeitar \(H_0\). Nunca se diz que \(H_0\) foi provada.</p>
@@ -214,11 +214,25 @@ erros = r"""
 <p>Power = probability we correctly reject \(H_0\) = \(P(\text{reject } H_0 \mid H_A)\) = 1 − \(P\)(type II error).</p>""",
             src("<i>Null Hypothesis Significance Testing I</i>, §4.3")) + r"""
 <p>O <b>nível de significância</b> \(\alpha\) é a probabilidade do erro tipo I. A <b>potência</b> (<i>power</i>) é a probabilidade de
-rejeitar \(H_0\) quando \(H_A\) é verdadeira. Com \(\beta = P(\text{erro tipo II})\), como escreve a P2, a potência é \(1 - \beta\).
+rejeitar \(H_0\) quando \(H_A\) é verdadeira. Com \(\beta = P(\text{erro tipo II})\), a potência é \(1 - \beta\).
 Um bom teste tem \(\alpha\) perto de 0 e potência perto de 1. Na moeda, \(\alpha = 0.11\), a conta da seção anterior.</p>
-<p>Repare na ordem da condicional: \(\alpha = P(\text{rejeitar} \mid H_0)\), e não \(P(H_0 \mid \text{rejeitou})\). No exame do item 1 da
-recordação, \(P(\text{positivo} \mid \text{são}) = 0.04\), mas \(P(\text{são} \mid \text{positivo}) \approx 0.815\). A segunda precisou da
-taxa-base, que é uma prior, e o frequentista não tem prior.</p>
+<h3>A ordem da condicional</h3>
+<p>\(\alpha = P(\text{rejeitar } H_0 \mid H_0)\) responde a uma pergunta sobre o teste: se a moeda for honesta, com que frequência o teste a
+acusa por engano? Na moeda, 0.11. Não é \(P(H_0 \mid \text{rejeitou})\), a pergunta que dá vontade de fazer depois de rejeitar: o teste
+acusou, qual a chance de a moeda ser honesta mesmo assim? O teste não dá esse número.</p>
+<p>O exame do item 1 da recordação mostra que as duas condicionais podem ser bem diferentes. Em 10 000 pessoas:</p>
+<table style="width:auto">
+<tr><th></th><th class="num">doentes (1%)</th><th class="num">sãos (99%)</th></tr>
+<tr><td>total</td><td class="num">100</td><td class="num">9 900</td></tr>
+<tr><td>positivo</td><td class="num">90</td><td class="num">396</td></tr>
+</table>
+<ul class="spaced">
+<li>\(P(\text{positivo} \mid \text{são}) = 396 / 9\,900 = 0.04\). É o "\(\alpha\)" do exame: a chance de acusar um são.</li>
+<li>\(P(\text{são} \mid \text{positivo}) = 396 / (90 + 396) \approx 0.815\). Dos que testaram positivo, 81.5% são sãos.</li>
+</ul>
+<p>Para chegar ao segundo número, foi preciso saber que só 1% das pessoas é doente. Essa taxa-base é uma prior. O frequentista não usa
+prior, então só calcula probabilidades do tipo \(P(\text{dado} \mid \text{hipótese})\), como \(\alpha\). Ele nunca diz "a chance de \(H_0\)
+ser verdadeira é tanto".</p>
 <h3>Potência com \(H_A\) composta</h3>
 <p>Na moeda, \(H_A: \theta \ne 0.5\) é composta, então a potência muda com o \(\theta\) verdadeiro. Para cada \(\theta\), a potência é a
 probabilidade de \(X\) cair na região de rejeição: a soma das casas pintadas na linha daquele \(\theta\).</p>
@@ -261,12 +275,12 @@ revisao = r"""
 <p>Os testes com dados contínuos usam a Normal da P1. Uma variável \(X\) com distribuição \(N(\mu, \sigma^2)\) tem média \(\mu\) e desvio padrão
 \(\sigma\). <b>Padronizar</b> é medir a distância até a média em desvios padrão:</p>
 $$Z = \frac{X - \mu}{\sigma} \sim N(0, 1)$$
-<p>\(Z\) é a Normal padrão, e a tabela da prova dá \(\Phi(z) = P(Z \le z)\), a área à esquerda de \(z\). A área à direita é o resto,
+<p>\(Z\) é a Normal padrão, e a tabela da Normal padrão dá \(\Phi(z) = P(Z \le z)\), a área à esquerda de \(z\). A área à direita é o resto,
 \(1 - \Phi(z)\). Algumas linhas da tabela:</p>
 """ + phi_table([0.02, 0.35, 0.36, 1.00, 1.28, 1.29, 1.64, 1.65, 1.75, 1.76, 1.96, 2.00, 2.40]) + r"""
 <p>Por exemplo, com \(X \sim N(100, 15^2)\), a probabilidade de \(X > 130\):</p>
 $$\begin{aligned}
-z &= \frac{130 - 100}{15} = 2 \\
+z &= \frac{130 - 100}{15} = 2 \\[6pt]
 P(X > 130) &= 1 - \Phi(2) = 1 - 0.9772 = 0.0228
 \end{aligned}$$
 <p>A tabela também se lê ao contrário: para achar o ponto com área 0.05 à direita, procure 0.95 dentro da coluna de \(\Phi\). Ele fica entre
@@ -304,15 +318,29 @@ $$x_{{0.05}} = \mu + z_{{0.05}}\,\sigma = 100 + 1.645 \cdot 15 = {C10:.1f}$$
     + num(f"{200 - C10:.2f}", "0.1", "4rem") + "</p>",
     f"Isso: a ponta esquerda com área 0.05 começa 1.645 desvios abaixo da média, 100 − 1.645 · 15 = {200 - C10:.1f} (MIT17, Example 11).") + rf"""
 <h3>Potência de um teste com a Normal</h3>
-<p>O exemplo do QI do MIT17 (§7.1, Example 13): o QI da população segue \(N(100, 15^2)\), e a suspeita é que alunos do MIT têm QI acima da média.
-\(H_0\): o QI dos alunos segue \(N(100, 15^2)\), como a população. \(H_A\): a média do QI dos alunos é maior que 100 (unilateral à direita).
-A estatística de teste é a média \(\bar x\) do QI de 9 alunos. Com \(H_0\), \(\bar x \sim N(100, 15^2/9) = N(100, 5^2)\) (a média de
-\(n\) dados, da <a href="#frequentista">seção da estatística</a>).</p>
-<p>Com \(\alpha = 0.05\), o valor crítico é \(100 + 1.645 \cdot 5 = {C9:.2f}\): rejeita-se \(H_0\) se \(\bar x \ge {C9:.2f}\).</p>
-<p>Qual é a potência se a média verdadeira dos alunos for 110? É a probabilidade de \(\bar x\) cair na mesma região, \(\bar x \ge {C9:.2f}\),
-agora com \(\bar x \sim N(110, 5^2)\). Padronize com a média de \(H_A\):</p>
+<p>O QI da população segue \(N(100, 15^2)\). A suspeita é que os alunos de uma universidade têm QI acima da média.</p>
+<ul class="spaced">
+<li>\(H_0\): o QI dos alunos segue \(N(100, 15^2)\), como o da população.</li>
+<li>\(H_A\): a média do QI dos alunos é maior que 100. É um teste unilateral à direita.</li>
+<li>Estatística de teste: a média \(\bar x\) do QI de 9 alunos.</li>
+<li>Distribuição nula: com \(H_0\), \(\bar x \sim N(100, 15^2/9) = N(100, 5^2)\). A média de \(n\) dados tem desvio padrão
+\(\sigma/\sqrt{{n}} = 15/3 = 5\) (<a href="#frequentista">seção da estatística</a>).</li>
+</ul>
+<div class="callout"><p><b>Com o que padronizar.</b> Escreva a probabilidade com a barra e olhe o que vem depois do "\(\mid\)":
+padronize com a média e o desvio dessa hipótese.</p>
+<table style="width:auto">
+<tr><th>o que se quer</th><th>a probabilidade</th><th>padroniza com</th></tr>
+<tr><td>valor crítico, \(\alpha\), p-valor</td><td>\(P(\ldots \mid H_0)\)</td><td>\(H_0\)</td></tr>
+<tr><td>potência, \(\beta\)</td><td>\(P(\ldots \mid H_A)\)</td><td>\(H_A\)</td></tr>
+</table></div>
+<p>Qual é a potência do teste com \(\alpha = 0.05\) se a média verdadeira dos alunos for 110? São dois passos, cada um com a sua hipótese.</p>
+<p><b>Passo 1: a região, com \(H_0\).</b> O valor crítico deixa área 0.05 à direita supondo \(H_0\), então usa a média 100:</p>
+$$x_c = 100 + 1.645 \cdot 5 = {C9:.2f}$$
+<p>Rejeita-se \(H_0\) se \(\bar x \ge {C9:.2f}\). Essa linha não muda mais.</p>
+<p><b>Passo 2: a potência, com \(H_A\).</b> A potência é \(P(\bar x \ge {C9:.2f} \mid \mu = 110)\). A barra diz \(\mu = 110\), então
+\(\bar x \sim N(110, 5^2)\), e a padronização usa a média 110:</p>
 $$\begin{{aligned}}
-z &= \frac{{{C9:.2f} - 110}}{{5}} = {(C9 - 110) / 5:.3f} \\
+z &= \frac{{{C9:.2f} - 110}}{{5}} = {(C9 - 110) / 5:.3f} \\[6pt]
 \text{{potência}} &= P(Z \ge {(C9 - 110) / 5:.3f}) = 1 - \Phi({(C9 - 110) / 5:.3f}) = \Phi({(110 - C9) / 5:.3f}) \approx {POW110:.3f}
 \end{{aligned}}$$
 <p>(\(1 - \Phi(-a) = \Phi(a)\), porque a Normal padrão é simétrica em torno de 0.) O valor de \(\Phi(0.355)\) fica entre as linhas 0.35 e
@@ -332,7 +360,7 @@ a desired power.</p>""", src("<i>Null Hypothesis Significance Testing I</i>, §4
 <p>Mesmo teste do QI, \(\alpha = 0.05\), mas agora com \(H_A\) em 105, mais perto de 100. Quantos alunos são precisos para a potência chegar a 0.9?</p>
 <p>Com \(n\) alunos, \(\bar x \sim N(\mu, 15^2/n)\): o desvio padrão é \(15/\sqrt{{n}}\). O valor crítico e a potência dependem de \(n\):</p>
 $$\begin{{aligned}}
-c_n &= 100 + 1.645 \cdot \frac{{15}}{{\sqrt{{n}}}} \\
+c_n &= 100 + 1.645 \cdot \frac{{15}}{{\sqrt{{n}}}} \\[6pt]
 \text{{potência}}(n) &= P(\bar x \ge c_n \mid \mu = 105) = 1 - \Phi\!\left(\frac{{c_n - 105}}{{15/\sqrt{{n}}}}\right)
 \end{{aligned}}$$
 <p>A primeira forma de achar \(n\) é tentar valores:</p>
@@ -347,18 +375,25 @@ c_n &= 100 + 1.645 \cdot \frac{{15}}{{\sqrt{{n}}}} \\
 <p>Com 77 alunos a potência fica um pouco abaixo de 0.9, e com 78 passa. A segunda forma é resolver a conta. A potência é 0.9 quando o
 \(z\) dentro do \(\Phi\) é o ponto com área 0.9 à direita, \(z_{{0.9}} = -1.2816\) (o simétrico do \(z_{{0.1}} = 1.2816\) da revisão):</p>
 $$\begin{{aligned}}
-\frac{{c_n - 105}}{{15/\sqrt{{n}}}} &= -1.2816 \\
-\frac{{100 - 105}}{{15/\sqrt{{n}}}} + 1.645 &= -1.2816 &&\text{{substituindo }} c_n \\
--\frac{{5\sqrt{{n}}}}{{15}} + 1.645 &= -1.2816 \\
-\frac{{5\sqrt{{n}}}}{{15}} &= 1.645 + 1.2816 = 2.9266 \\
+\frac{{c_n - 105}}{{15/\sqrt{{n}}}} &= -1.2816 \\[6pt]
+\frac{{100 - 105}}{{15/\sqrt{{n}}}} + 1.645 &= -1.2816 &&\text{{substituindo }} c_n \\[6pt]
+-\frac{{5\sqrt{{n}}}}{{15}} + 1.645 &= -1.2816 \\[6pt]
+\frac{{5\sqrt{{n}}}}{{15}} &= 1.645 + 1.2816 = 2.9266 \\[6pt]
 \sqrt{{n}} &= 8.780, \qquad n = 77.08
 \end{{aligned}}$$
 <p>Como \(n\) é inteiro e a potência tem que chegar a 0.9, arredonde para cima: \(n = 78\), como na tabela.</p>
-<div class="callout"><p>Atalho da conta acima, para um teste unilateral à direita com a Normal: com \(z_\alpha\) o valor crítico de \(H_0\), \(z_{{0.9}}\) o ponto
-com área 0.9 à direita (para outra potência, troque o 0.9), \(\sigma\) o desvio padrão de um dado e \(\mu_A - \mu_0\) a distância entre as médias de \(H_A\) e
-\(H_0\),</p>
-$$n = \left(\frac{{(z_\alpha - z_{{0.9}})\,\sigma}}{{\mu_A - \mu_0}}\right)^2 = \left(\frac{{(1.645 + 1.2816) \cdot 15}}{{5}}\right)^2 = 77.08$$
-<p>É a mesma conta, resolvida com letras. Se esquecer, faça a conta.</p></div>
+<div class="callout"><p><b>Atalho.</b> A conta acima, resolvida com letras uma vez só, vale para qualquer teste unilateral à direita com a
+Normal:</p>
+$$n = \left(\frac{{(z_\alpha + z_\beta)\,\sigma}}{{\mu_A - \mu_0}}\right)^2$$
+<ul>
+<li>\(z_\alpha\): o \(z\) com área \(\alpha\) à direita. Com \(\alpha = 0.05\), \(z_{{0.05}} = 1.645\).</li>
+<li>\(z_\beta\): o \(z\) com área \(\beta = 1 - \text{{potência}}\) à direita. Com potência 0.9, \(\beta = 0.1\) e \(z_{{0.1}} = 1.2816\).</li>
+<li>\(\sigma\): o desvio padrão de um dado, 15.</li>
+<li>\(\mu_A - \mu_0\): a distância entre as médias de \(H_A\) e \(H_0\), \(105 - 100 = 5\).</li>
+</ul>
+<p>Com os números do QI:</p>
+$$n = \left(\frac{{(1.645 + 1.2816) \cdot 15}}{{5}}\right)^2 = 77.08$$
+<p>Se esquecer a fórmula na prova, refaça a conta passo a passo, como acima.</p></div>
 """
 
 # ---------------------------------------------------------------- p-valor
@@ -375,7 +410,7 @@ num teste unilateral à direita, com estatística observada \(x\), o p-valor é 
 distribuição nula.</p>
 <p>No teste do QI, os 9 alunos tiveram média \(\bar x = 112\). Padronizando com \(H_0\) (média 100, desvio padrão \(15/\sqrt9 = 5\)):</p>
 $$\begin{{aligned}}
-z &= \frac{{112 - 100}}{{15/\sqrt{{9}}}} = \frac{{12}}{{5}} = 2.4 \\
+z &= \frac{{112 - 100}}{{15/\sqrt{{9}}}} = \frac{{12}}{{5}} = 2.4 \\[6pt]
 p &= P(Z \ge 2.4) = 1 - \Phi(2.4) = 1 - 0.9918 = 0.0082
 \end{{aligned}}$$
 <p>Como \(p = 0.008 < \alpha = 0.05\), rejeita-se \(H_0\). O MIT17 escreve a conclusão assim:</p>
@@ -479,6 +514,8 @@ média 45. Radares: refaça a conta do QI com \(z_{0.04}\) no lugar de 1.645, de
     f"Radares: a mesma conta dá (45 − 40)/(5/√n) = 1.751 + 1.2816, e (45 − 40)/(5/√n) = √n, então √n = 3.032 e n = 9.19; arredondando para cima, n = 10. "
     f"Confira no <a href='{MPS08G}'>MPS08G</a>.") + r"""
 <h3>P2-23.2 Q4.4 e Q4.5</h3>
+<p><b>Notação da P2.</b> A P2 chama de \(\beta\) a probabilidade do erro tipo II, então potência \(= 1 - \beta\). Em outras questões, ela
+escreve \(H_1\) para a hipótese alternativa, que o MIT17 chama de \(H_A\).</p>
 """ + quote(r"""<p>4. A potência (\(power = (1-\beta)\)) do teste de hipótese aumenta com o decréscimo do nível de significância
 (\(significance\ level = \alpha\)) do teste.</p>""", f'<a href="{P2}">P2-23.2</a>, questão 4.4', lang="pt-BR") + mc(
     "Verdadeira ou falsa? Qual é a justificativa?",
@@ -531,7 +568,7 @@ erros, o nível de significância e a potência (§3 a §5 da segunda, com a moe
 <div class="callout">Se ficou alguma dúvida, pergunte ao seu professor, que é o agente nesta conversa. Vale um passo da conta, um termo ou "por que isso funciona?".</div>
 <p style="font-size:.8rem;color:var(--muted)">As citações em inglês são de J. Orloff e J. Bloom, <i>18.05 Introduction to Probability and Statistics</i>,
 Spring 2022, MIT OpenCourseWare, licença CC BY-NC-SA 4.0, e da prova da Profª Rosa Leão (COE241). Trechos omitidos aparecem como […]. As tabelas
-da moeda foram refeitas com as mesmas contas do MIT17, e os valores de \(\Phi\) saem da Normal padrão com 4 casas, como na tabela da prova.</p>
+da moeda foram refeitas com as mesmas contas do MIT17, e os valores de \(\Phi\) saem da Normal padrão com 4 casas, como numa tabela da Normal padrão.</p>
 """
 
 SPEC = {

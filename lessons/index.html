@@ -455,3 +455,27 @@ document.querySelectorAll('.quiz-q').forEach(q => {
 
 
 
+<script>
+(function () {
+  var KEY = 'probest-place', page = location.pathname.split('/').pop() || '';
+  var lesson = /^\d{4}-.*\.html$/.test(page), saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  var fresh = saved && Date.now() - saved.t < 15 * 60 * 1000;
+  if (!lesson) {
+    if (fresh) { location.replace(saved.page); return; }
+  } else if (fresh && saved.page === page) {
+    window.addEventListener('load', function () { window.scrollTo(0, saved.y); });
+  }
+  function save() {
+    if (!lesson) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ page: page, y: window.scrollY, t: Date.now() })); } catch (e) {}
+  }
+  var timer;
+  window.addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(save, 300); });
+  window.addEventListener('pagehide', save);
+  save();
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a.home')) try { localStorage.removeItem(KEY); } catch (err) {}
+  });
+})();
+</script>

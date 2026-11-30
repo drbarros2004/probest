@@ -288,6 +288,35 @@ document.querySelectorAll('svg.plot[data-xlabel], svg.plot[data-ylabel], svg.plo
 """
 
 
+# Keep the reader's place across republishes: each republish reloads the artifact on index.html, so
+# every page saves {page, scroll} and index.html sends the reader back if that was under 15 min ago.
+# Clicking the "probest" home link forgets the place, so going home on purpose still works.
+# ponytail: plain scrollY, so an edit above the reader shifts the spot a little; anchor to the nearest h2/h3 if that bothers.
+PLACE_JS = """
+(function () {
+  var KEY = 'probest-place', page = location.pathname.split('/').pop() || '';
+  var lesson = /^\\d{4}-.*\\.html$/.test(page), saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  var fresh = saved && Date.now() - saved.t < 15 * 60 * 1000;
+  if (!lesson) {
+    if (fresh) { location.replace(saved.page); return; }
+  } else if (fresh && saved.page === page) {
+    window.addEventListener('load', function () { window.scrollTo(0, saved.y); });
+  }
+  function save() {
+    if (!lesson) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ page: page, y: window.scrollY, t: Date.now() })); } catch (e) {}
+  }
+  var timer;
+  window.addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(save, 300); });
+  window.addEventListener('pagehide', save);
+  save();
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a.home')) try { localStorage.removeItem(KEY); } catch (err) {}
+  });
+})();
+"""
+
 # Live Bayes square (bayes_square(live=...)): same layout constants as bayes_square. A prior under 10% is
 # drawn 10% wide so the column shows, and both shaded areas scale by the same k, so the bar stays true.
 SQUARE_JS = """
@@ -517,7 +546,7 @@ def build_index(out):
     page = (page.replace('<html lang="en">', '<html lang="pt-BR">').replace("<strong>Contents</strong>", "<strong>Sumário</strong>")
             .replace("</style>", EXTRA_CSS + "</style>", 1).replace("<h1>", site_nav() + "\n<h1>", 1))
     page = re.sub(r"<!DOCTYPE[^>]*>|</?html[^>]*>|</?head>|</?body[^>]*>", "", page, flags=re.I)
-    Path(out).write_text(page, encoding="utf-8")
+    Path(out).write_text(page + f"<script>{PLACE_JS}</script>\n", encoding="utf-8")
 
 
 def build(spec, out):
@@ -552,7 +581,7 @@ def build(spec, out):
             .replace('<h2 id="quiz">Quiz</h2>', '<h2 id="quiz">Quiz final</h2>')
             .replace("</style>", EXTRA_CSS + "</style>", 1)
             .replace("</head>", f"<script>{LIVE_JS}</script>\n</head>", 1)
-            .replace("</body>", f"<script>{check_js}</script>\n<script>{QUIZ_MATH_JS}</script>\n<script>{ink_js}</script>\n<script>{SQUARE_JS}</script>\n<script>{AXIS_JS}</script>\n</body>"))
+            .replace("</body>", f"<script>{check_js}</script>\n<script>{QUIZ_MATH_JS}</script>\n<script>{ink_js}</script>\n<script>{SQUARE_JS}</script>\n<script>{AXIS_JS}</script>\n<script>{PLACE_JS}</script>\n</body>"))
     num = Path(out).name[:4]
     lesson = any(n == num for n, *_ in LESSONS)
     if lesson:
