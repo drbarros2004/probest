@@ -26,7 +26,9 @@ Tudo vem da pasta do Google Drive: https://drive.google.com/drive/folders/1epRBr
 - [MEX2 - Prática Prova 2](https://drive.google.com/file/d/1GrVVl5QZtlKpjc1ZMferBVI-sTk3rwMA/view) / [MEX2G - solução](https://drive.google.com/file/d/1QqJq3wXWRIiaJaonbzpUTus8JRrpDAgb/view)
 - [P2-23.2 - Prova 2 antiga](https://drive.google.com/file/d/1UC2kRa6K_6zXryQe7irAKbvfMTQh12um/view): Q1 tabela bayesiana discreta + predictive + MAP; Q4 conceitos (Bernoulli/hipóteses, MAP, MAP = ML com prior uniforme, Beta-Binomial).
   [P2-23.2T - transcrição em Markdown](https://drive.google.com/file/d/1vI60C0n8ypcapp2u5vftlVA9ixrR1N5R/view): enunciados impressos + resumo das marcas da correção (a cópia é de um aluno, não um gabarito). Use para citar o enunciado sem abrir as fotos.
-- L04, L05, MPS07/08 (+G): ver o mapa E1.
+- [L04 - Lista 4 - Enunciados e gabarito](https://drive.google.com/file/d/1K0UeuFFC-Ar27BdbxsHUoAOfBpJaxuQi/view): as questões que a L04 aponta (MEX2 19 e 20, MPS07 2, 3 e 5, MPS08 3) recortadas dos PDFs do MIT, com as tabelas Normal, t e χ² do MEX2 e o gabarito do MIT no final. O MEX2 22e que a L04 pede não existe na versão da pasta (vai até o 20).
+- [L05 - Lista 5 - Enunciados e gabarito](https://drive.google.com/file/d/1hLgmQ6nAn0LaOEodqt4Q4w7wDgZM-jIN/view): as questões do Pishro-Nik que a L05 aponta (8.3.4 probl. 2–6a, 8.4.3 ex. 8.24–8.27, 8.4.6 probl. 1, 2, 3 e 5), recortadas das páginas do site salvas pelo usuário, com as soluções do livro no final. Uso pessoal; não citar trechos longos do livro nas lições.
+- MPS07/08 (+G) completos e o mapa de onde cada tópico aparece: ver o mapa E1.
 - [P2S1 - Simulado da P2](https://drive.google.com/file/d/1LgnEaCWGXqrpS_bOz5qL9aniRc9NTmFT/view): clone da P2-23.2 com dados novos (mesmas 4 questões e valores: tabela bayesiana dos dados + predictive + MAP; razão de verossimilhança com Binomial e p-valor; t de duas amostras; 6 itens de assinalar), tabelas z, t e χ² no fim. Sem gabarito. Fonte em `simulados/p2-simulado-1.tex` (`latexmk -pdf`).
 
 ### Mapas
